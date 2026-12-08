@@ -74,7 +74,10 @@ STRATEGIES = {
     "B0": {"prompt": BASE_PROMPT, "max_tokens": 5, "parse": "simple", "strip_md": False},
     "N1": {"prompt": BASE_PROMPT, "max_tokens": 5, "parse": "simple", "strip_md": True},
     "N2": {"prompt": IGNORE_FORMAT_PROMPT, "max_tokens": 5, "parse": "simple", "strip_md": False},
-    "S5": {"prompt": COT_PROMPT, "max_tokens": 300, "parse": "last_line", "strip_md": False},
+    # Pilot audit showed max_tokens=300 truncated Claude Sonnet 4.5 mid-reasoning
+    # on 85% of pairs before reaching "Final verdict: X"; 1024 prevents truncation
+    # while billing only actual generated tokens.
+    "S5": {"prompt": COT_PROMPT, "max_tokens": 1024, "parse": "last_line", "strip_md": False},
 }
 
 

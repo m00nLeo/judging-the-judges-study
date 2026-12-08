@@ -1,0 +1,26 @@
+model,strategy,table1_column,published,aggregated_cache,diff,within_tolerance
+Claude Sonnet 4,B0_naive,Baseline,0.58,0.58,0.0,True
+Claude Sonnet 4,S1_position_swap,Pos. Swap,0.588,0.5875,-0.0005,True
+Claude Sonnet 4,S4_calibrated_rubric,Rubric,0.6,0.6,0.0,True
+Claude Sonnet 4,S5_cot_forcing,CoT,0.652,0.6525,0.0005,True
+Claude Sonnet 4,S8_combined_budget,Combined Budget,0.695,0.695,0.0,True
+GPT-4o,B0_naive,Baseline,0.65,0.65,0.0,True
+GPT-4o,S1_position_swap,Pos. Swap,0.665,0.6649616368286445,-0.0,True
+GPT-4o,S4_calibrated_rubric,Rubric,0.64,0.64,0.0,True
+GPT-4o,S5_cot_forcing,CoT,0.654,0.6541353383458647,0.0001,True
+GPT-4o,S8_combined_budget,Combined Budget,0.657,0.6575,0.0005,True
+Gemini 2.5 Flash,B0_naive,Baseline,0.635,0.635,0.0,True
+Gemini 2.5 Flash,S1_position_swap,Pos. Swap,0.682,0.6825,0.0005,True
+Gemini 2.5 Flash,S4_calibrated_rubric,Rubric,0.655,0.655,0.0,True
+Gemini 2.5 Flash,S5_cot_forcing,CoT,0.655,0.655,0.0,True
+Gemini 2.5 Flash,S8_combined_budget,Combined Budget,0.71,0.71,0.0,True
+Gemini 2.5 Pro,B0_naive,Baseline,0.66,0.66,0.0,True
+Gemini 2.5 Pro,S1_position_swap,Pos. Swap,0.667,0.6675,0.0005,True
+Gemini 2.5 Pro,S4_calibrated_rubric,Rubric,0.66,0.66,0.0,True
+Gemini 2.5 Pro,S5_cot_forcing,CoT,0.662,0.6625,0.0005,True
+Gemini 2.5 Pro,S8_combined_budget,Combined Budget,0.655,0.655,0.0,True
+Llama 3.3-70B,B0_naive,Baseline,0.65,0.65,0.0,True
+Llama 3.3-70B,S1_position_swap,Pos. Swap,0.68,0.68,0.0,True
+Llama 3.3-70B,S4_calibrated_rubric,Rubric,0.672,0.6725,0.0005,True
+Llama 3.3-70B,S5_cot_forcing,CoT,0.66,0.66,0.0,True
+Llama 3.3-70B,S8_combined_budget,Combined Budget,0.695,0.695,0.0,True

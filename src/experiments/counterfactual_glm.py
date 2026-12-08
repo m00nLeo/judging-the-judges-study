@@ -341,6 +341,64 @@ def counterfactual_debias_verdicts(
     }
 
 
+def apply_fitted_counterfactual_glm(
+    fit: dict,
+    pairs: list[dict],
+    verdicts: list[str],
+    features: tuple[str, ...] = ARTIFACT_FEATURES,
+    tie_band: float = 0.12,
+) -> dict:
+    """Applies an already-fitted counterfactual GLM (`fit_counterfactual_glm`)
+    to post-hoc calibrate raw verdicts on an external benchmark (e.g. LLMBar or
+    MT-Bench) at $0 extra API cost.
+
+    When `tie_band == 0.0` (appropriate for strictly binary forced-choice
+    benchmarks with no ground-truth ties, such as LLMBar), ties at p_cf == 0.5
+    fall back to the original raw verdict.
+    """
+    if len(pairs) != len(verdicts):
+        raise ValueError("pairs and verdicts must have the same length")
+
+    df_art = audit_dataset_confounding(pairs)
+    X_raw = df_art[list(features)].to_numpy(dtype=float)
+    w_unscaled = np.array([fit["unscaled_weights"][f] for f in features], dtype=float)
+    intercept = float(fit["intercept"])
+
+    debiased_probs = []
+    bias_shifts = []
+    debiased_verdicts = []
+
+    for i, raw_v in enumerate(verdicts):
+        y_obs = _verdict_to_numeric(raw_v)
+        artifact_logit = intercept + float(X_raw[i] @ w_unscaled)
+        p_artifact = float(_sigmoid(np.array([artifact_logit]))[0])
+        p_cf = float(np.clip(0.5 + (y_obs - p_artifact), 0.0, 1.0))
+
+        bias_shifts.append(round(artifact_logit, 4))
+        debiased_probs.append(round(p_cf, 4))
+
+        if tie_band <= 0.0:
+            if p_cf > 0.5:
+                debiased_verdicts.append("A")
+            elif p_cf < 0.5:
+                debiased_verdicts.append("B")
+            else:
+                debiased_verdicts.append(raw_v)
+        else:
+            if p_cf > 0.5 + tie_band:
+                debiased_verdicts.append("A")
+            elif p_cf < 0.5 - tie_band:
+                debiased_verdicts.append("B")
+            else:
+                debiased_verdicts.append("tie")
+
+    return {
+        "debiased_verdicts": debiased_verdicts,
+        "debiased_probs": debiased_probs,
+        "estimated_bias_logit": bias_shifts,
+    }
+
+
 def evaluate_style_bias_subgroups(
     style_pairs: list[dict], verdicts: list[str]
 ) -> dict:

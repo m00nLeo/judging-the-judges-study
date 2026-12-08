@@ -13,17 +13,37 @@ module (and running in dry-run mode) never requires any of them installed.
 import os
 import random
 from dataclasses import dataclass
+from pathlib import Path
 
 # Without an explicit timeout, a hung connection blocks forever -- no retry,
 # no error, the call just never returns. This is what "running for an hour
 # with no progress and no error" usually means in practice.
 DEFAULT_TIMEOUT_SECONDS = 60.0
+DEFAULT_DOTENV_PATH = Path(__file__).resolve().parents[2] / ".env"
+
+
+def _read_dotenv_value(name: str, dotenv_path: Path | None = None) -> str | None:
+    path = dotenv_path if dotenv_path is not None else DEFAULT_DOTENV_PATH
+    if not path.exists():
+        return None
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].strip()
+        key, val = line.split("=", 1)
+        if key.strip() == name:
+            cleaned = val.strip().strip('"').strip("'")
+            return cleaned or None
+    return None
 
 
 def get_secret(name: str) -> str | None:
-    """Look up a secret from Colab Secrets (if running on Colab), else env vars.
+    """Look up a secret from Colab Secrets (if running on Colab), else env vars,
+    else a gitignored `.env` file at the project root.
 
-    Only "the secret isn't set at all" falls through silently to env vars --
+    Only "the secret isn't set at all" falls through silently --
     that's the expected case when running locally. Anything else Colab-specific
     (notebook access toggled off for this secret, etc.) raises immediately with
     an actionable message, instead of silently returning None and producing a
@@ -32,7 +52,7 @@ def get_secret(name: str) -> str | None:
     try:
         from google.colab import userdata  # type: ignore
     except ImportError:
-        return os.environ.get(name)
+        return os.environ.get(name) or _read_dotenv_value(name)
 
     try:
         value = userdata.get(name)
@@ -45,7 +65,7 @@ def get_secret(name: str) -> str | None:
             f"Colab secret {name!r} exists but this notebook doesn't have access to it. "
             f"Click the key icon in the left sidebar and toggle 'Notebook access' ON for {name!r}."
         ) from e
-    return os.environ.get(name)
+    return os.environ.get(name) or _read_dotenv_value(name)
 
 
 def require_secret(secret_name: str) -> str:
@@ -252,8 +272,10 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 # OpenRouter model IDs. Any "provider/model" string passed directly to
 # OpenRouterJudge is used as-is.
 OPENROUTER_MODEL_ALIASES = {
+    # google/gemini-2.5-flash is no longer listed on OpenRouter (checked
+    # 2026-12-07 via /api/v1/models); kept only so old cache names still resolve.
     "gemini-2.5-flash": "google/gemini-2.5-flash",
-    "gemini-3.8-flash": "google/gemini-2.5-flash",
+    "gemini-3.8-flash": "google/gemini-3.8-flash",
     "gemini-2.5-pro": "google/gemini-2.5-pro",
     "claude-sonnet-4": "anthropic/claude-sonnet-4",
     "claude-sonnet-4-5": "anthropic/claude-sonnet-4.5",
@@ -272,7 +294,7 @@ class OpenRouterJudge:
     cache filenames remain flat) or an explicit `provider/model` OpenRouter ID.
     """
 
-    def __init__(self, model_id: str = "google/gemini-2.5-flash", api_key: str | None = None):
+    def __init__(self, model_id: str = "google/gemini-3.8-flash", api_key: str | None = None):
         import openai
 
         clean_id = model_id.removeprefix("openrouter:")
@@ -285,12 +307,22 @@ class OpenRouterJudge:
         )
 
     def complete_raw(self, prompt: str, temperature: float = 0.1, max_tokens: int = 5):
-        resp = self._client.chat.completions.create(
-            model=self.model_id,
-            max_tokens=max_tokens,
-            temperature=temperature,
-            messages=[{"role": "user", "content": prompt}],
-        )
+        kwargs: dict = {
+            "model": self.model_id,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+        # Gemini 3.x models on OpenRouter enforce mandatory reasoning tokens;
+        # a raw max_tokens=5 exhausts the budget before emitting any visible token
+        # (returning empty content ""). Using low reasoning effort + a +256 token
+        # headroom ensures single-token verdicts ("A"/"B"/"tie") and CoT final lines
+        # ("Final verdict: X") are never truncated, while billing only actual tokens.
+        if self.model_id.startswith("google/gemini-3"):
+            kwargs["max_tokens"] = max(max_tokens + 256, 256)
+            kwargs["extra_body"] = {"reasoning": {"effort": "low"}}
+
+        resp = self._client.chat.completions.create(**kwargs)
         text = (resp.choices[0].message.content if resp.choices else None) or ""
         usage = resp.usage
         in_tok = (getattr(usage, "prompt_tokens", 0) or 0) if usage else 0

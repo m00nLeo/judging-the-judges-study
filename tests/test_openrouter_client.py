@@ -29,12 +29,15 @@ def test_build_judge_routes_to_openrouter_when_openrouter_key_set(monkeypatch):
     assert isinstance(j_claude, OpenRouterJudge)
     assert j_claude.model_id == OPENROUTER_MODEL_ALIASES["claude-sonnet-4-5"]
 
-    j_explicit = build_judge("google/gemini-2.5-flash", dry_run=False)
+    j_explicit = build_judge("google/gemini-3.8-flash", dry_run=False)
     assert isinstance(j_explicit, OpenRouterJudge)
-    assert j_explicit.model_id == "google/gemini-2.5-flash"
+    assert j_explicit.model_id == "google/gemini-3.8-flash"
 
 
-def test_openrouter_judge_raises_clear_error_when_key_missing(monkeypatch):
+def test_openrouter_judge_raises_clear_error_when_key_missing(monkeypatch, tmp_path):
+    import src.judges.clients as clients_mod
+
+    monkeypatch.setattr(clients_mod, "DEFAULT_DOTENV_PATH", tmp_path / "nonexistent.env")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     with pytest.raises(ValueError, match="OPENROUTER_API_KEY"):

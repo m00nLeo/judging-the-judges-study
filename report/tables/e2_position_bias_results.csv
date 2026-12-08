@@ -1,0 +1,5 @@
+judge,protocol,n_pairs,n_calls,p_first,p_first_ci_lo,p_first_ci_hi,p_first_given_non_tie,flip_rate,flip_ci_lo,flip_ci_hi,tie_rate,total_input_tokens,total_output_tokens,cost_usd
+gemini-3.8-flash,Protocol A (Identical Pairs),50,100,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,110792,1920,0.0993
+gemini-3.8-flash,Protocol B (MT-Bench Natural),100,200,0.47,0.445,0.49,0.4974,0.04,0.01,0.08,0.055,102419,20063,0.1673
+claude-sonnet-4-5,Protocol A (Identical Pairs),50,100,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,120136,400,0.3664
+claude-sonnet-4-5,Protocol B (MT-Bench Natural),100,200,0.26,0.21,0.31,0.2905,0.44,0.34,0.54,0.105,109190,824,0.3399

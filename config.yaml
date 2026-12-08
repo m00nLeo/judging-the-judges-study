@@ -10,15 +10,15 @@ temperature: 0.1
 # free tiers have per-minute rate limits, so more workers can mean MORE 429s,
 # not less wall-clock time. 1 = sequential (safest, original behavior).
 concurrency:
-  max_workers: 3
+  max_workers: 2
 
 # Hard USD cap per experiment run. Every run_*_experiment()/run_position_bias_protocol()
 # raises RuntimeError before any call that would push spend past this -- it does
 # not refund or warn after the fact, it blocks before.
 budget:
-  e2_position_bias_usd: 1.0 # per judge, per protocol; start here, raise only after reviewing actual spend
-  e3_style_bias_usd: 1.0 # per judge
-  e5_format_normalization_usd: 2.0 # per judge; S5 (CoT) uses far more output tokens (300 vs 5) than B0/N1/N2
+  e2_position_bias_usd: 1.0 # per judge, per protocol
+  e3_style_bias_usd: 1.5 # per judge (300 calls; Claude pilot projected ~$0.96-$1.10)
+  e5_format_normalization_usd: 3.0 # per judge, per benchmark (400 calls incl. 100 S5 CoT calls)
 
 sampling:
   e2_position_bias:
@@ -46,7 +46,7 @@ judges:
   # fallback to direct provider keys if set).
   #
   # Short slugs below are resolved via `OPENROUTER_MODEL_ALIASES` in
-  # `src/judges/clients.py` (e.g. `gemini-3.8-flash` -> `google/gemini-2.5-flash`,
+  # `src/judges/clients.py` (e.g. `gemini-3.8-flash` -> `google/gemini-3.8-flash`,
   # `claude-sonnet-4-5` -> `anthropic/claude-sonnet-4.5`) so cache filenames in
   # `results/` stay flat (no `/` directory separator). You can also use explicit
   # `provider/model` slugs if desired.
@@ -62,8 +62,11 @@ judges:
     - gemini-3.8-flash
     - claude-sonnet-4-5
 
+# Prices from OpenRouter /api/v1/models, checked 2026-12-07 (USD per 1k tokens).
+# Must not be lower than the real price, or the budget cap under-counts spend.
 cost_per_1k_tokens:
-  gemini-3.8-flash: { input: 0.00015, output: 0.0006 }
+  gemini-3.8-flash: { input: 0.000825, output: 0.004125 }
+  google/gemini-3.8-flash: { input: 0.000825, output: 0.004125 }
   gemini-2.5-flash: { input: 0.00015, output: 0.0006 }
   google/gemini-2.5-flash: { input: 0.00015, output: 0.0006 }
   claude-sonnet-4-5: { input: 0.003, output: 0.015 }

@@ -76,7 +76,7 @@ def test_run_format_normalization_uses_right_prompt_and_max_tokens_per_strategy(
         strategies=("B0", "N1", "N2", "S5"), dry_run=True,
     )
     assert len(cache) == 4
-    assert judge.seen_max_tokens == [5, 5, 5, 300]
+    assert judge.seen_max_tokens == [5, 5, 5, 1024]
     # N1's prompt must have stripped markdown out of response_a.
     n1_prompt = judge.seen_prompts[1]
     assert "**" not in n1_prompt

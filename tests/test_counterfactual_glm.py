@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from src.experiments.counterfactual_glm import (
+    apply_fitted_counterfactual_glm,
     audit_dataset_confounding,
     counterfactual_debias_verdicts,
     evaluate_style_bias_subgroups,
@@ -104,4 +105,9 @@ def test_fit_and_counterfactual_debias_reduces_synthetic_style_bias():
     # Counterfactual subtraction of the surface artifact bias pulls all-markdown
     # preference down toward zero (tie).
     assert abs(debiased_subgroups["all_pairs"]["style_bias_score"]) < 0.25
+
+    # External transfer calibration (e.g. applying STYLE-fitted GLM to binary LLMBar pairs)
+    ext = apply_fitted_counterfactual_glm(fit, pairs[:4], verdicts[:4], tie_band=0.0)
+    assert len(ext["debiased_verdicts"]) == 4
+    assert set(ext["debiased_verdicts"]) <= {"A", "B", "tie"}
 

@@ -1,0 +1,6 @@
+strategy,code,style_bias_score,style_ci_lo,style_ci_hi,style_tie_rate,mcnemar_p_vs_b0_markdown_pick,llmbar_agreement,llmbar_ci_lo,llmbar_ci_hi,mcnemar_p_vs_b0_llmbar,mean_output_tokens_style,total_cost_200_evals_usd,extra_cost_over_b0_usd
+B0 (Baseline),B0,0.55,0.38,0.7,0.01,1.0,0.89,0.82,0.95,1.0,59.7,0.1708,0.0
+N1 (Strip Markdown),N1,0.55,0.39,0.71,0.03,1.0,0.93,0.88,0.97,0.21875,59.4,0.1641,-0.0067
+N2 (Ignore-Format Prompt),N2,0.19,0.06,0.31,0.57,0.0,0.9,0.84,0.95,1.0,68.8,0.1843,0.0135
+S5 (Chain-of-Thought),S5,0.29,0.14,0.44,0.35,0.0,0.9,0.84,0.95,1.0,137.6,0.256,0.0853
+"B0 + MAC-GLM (Ours, $0 Post-hoc)",MAC-GLM,0.03,-0.11,0.17,0.51,0.0,0.9,0.84,0.95,1.0,59.7,0.1708,0.0

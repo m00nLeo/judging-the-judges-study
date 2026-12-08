@@ -1,0 +1,6 @@
+model,b0_llmbar,s8_llmbar,delta_s8_minus_b0
+Gemini 2.5 Pro,0.835,0.765,-0.07
+Claude Sonnet 4,0.74,0.78,0.04
+GPT-4o,0.734,0.653,-0.081
+Llama 3.3-70B,0.665,0.535,-0.13
+Gemini 2.5 Flash,0.8,0.81,0.01

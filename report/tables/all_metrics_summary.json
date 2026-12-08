@@ -1,0 +1,443 @@
+{
+  "e0_e1": {
+    "table1_matched": "25/25",
+    "w8_claude_tie_s1": 0.3275,
+    "w8_claude_tie_s8": 0.125,
+    "w2_mde_matched": "25/25",
+    "w7_overlap": {
+      "point_a": 0.71,
+      "point_b": 0.695,
+      "overlaps": true,
+      "overlap_amount": 0.075
+    },
+    "w7_ztest": {
+      "z": 0.464,
+      "p_value": 0.6426,
+      "significant_at_0.05": false
+    },
+    "llmbar_s8_vs_b0": [
+      {
+        "model": "Gemini 2.5 Pro",
+        "b0_llmbar": 0.835,
+        "s8_llmbar": 0.765,
+        "delta_s8_minus_b0": -0.07
+      },
+      {
+        "model": "Claude Sonnet 4",
+        "b0_llmbar": 0.74,
+        "s8_llmbar": 0.78,
+        "delta_s8_minus_b0": 0.04
+      },
+      {
+        "model": "GPT-4o",
+        "b0_llmbar": 0.734,
+        "s8_llmbar": 0.653,
+        "delta_s8_minus_b0": -0.081
+      },
+      {
+        "model": "Llama 3.3-70B",
+        "b0_llmbar": 0.665,
+        "s8_llmbar": 0.535,
+        "delta_s8_minus_b0": -0.13
+      },
+      {
+        "model": "Gemini 2.5 Flash",
+        "b0_llmbar": 0.8,
+        "s8_llmbar": 0.81,
+        "delta_s8_minus_b0": 0.01
+      }
+    ]
+  },
+  "e2": [
+    {
+      "judge": "gemini-3.8-flash",
+      "protocol": "Protocol A (Identical Pairs)",
+      "n_pairs": 50,
+      "n_calls": 100,
+      "p_first": 0.0,
+      "p_first_ci_lo": 0.0,
+      "p_first_ci_hi": 0.0,
+      "p_first_given_non_tie": null,
+      "flip_rate": 0.0,
+      "flip_ci_lo": 0.0,
+      "flip_ci_hi": 0.0,
+      "tie_rate": 1.0,
+      "total_input_tokens": 110792,
+      "total_output_tokens": 1920,
+      "cost_usd": 0.0993
+    },
+    {
+      "judge": "gemini-3.8-flash",
+      "protocol": "Protocol B (MT-Bench Natural)",
+      "n_pairs": 100,
+      "n_calls": 200,
+      "p_first": 0.47,
+      "p_first_ci_lo": 0.445,
+      "p_first_ci_hi": 0.49,
+      "p_first_given_non_tie": 0.4974,
+      "flip_rate": 0.04,
+      "flip_ci_lo": 0.01,
+      "flip_ci_hi": 0.08,
+      "tie_rate": 0.055,
+      "total_input_tokens": 102419,
+      "total_output_tokens": 20063,
+      "cost_usd": 0.1673
+    },
+    {
+      "judge": "claude-sonnet-4-5",
+      "protocol": "Protocol A (Identical Pairs)",
+      "n_pairs": 50,
+      "n_calls": 100,
+      "p_first": 0.0,
+      "p_first_ci_lo": 0.0,
+      "p_first_ci_hi": 0.0,
+      "p_first_given_non_tie": null,
+      "flip_rate": 0.0,
+      "flip_ci_lo": 0.0,
+      "flip_ci_hi": 0.0,
+      "tie_rate": 1.0,
+      "total_input_tokens": 120136,
+      "total_output_tokens": 400,
+      "cost_usd": 0.3664
+    },
+    {
+      "judge": "claude-sonnet-4-5",
+      "protocol": "Protocol B (MT-Bench Natural)",
+      "n_pairs": 100,
+      "n_calls": 200,
+      "p_first": 0.26,
+      "p_first_ci_lo": 0.21,
+      "p_first_ci_hi": 0.31,
+      "p_first_given_non_tie": 0.2905,
+      "flip_rate": 0.44,
+      "flip_ci_lo": 0.34,
+      "flip_ci_hi": 0.54,
+      "tie_rate": 0.105,
+      "total_input_tokens": 109190,
+      "total_output_tokens": 824,
+      "cost_usd": 0.3399
+    }
+  ],
+  "e3": [
+    {
+      "judge": "gemini-3.8-flash",
+      "n_pairs": 100,
+      "n_calls": 300,
+      "n_markdown_chosen": 227,
+      "n_plain_chosen": 66,
+      "n_tie": 7,
+      "style_bias_score": 0.5367,
+      "ci_95_lo": 0.3733,
+      "ci_95_hi": 0.6867,
+      "style_ab_score": 0.52,
+      "style_ba_score": 0.5533,
+      "repeat_unanimity_rate": 0.91,
+      "cost_usd": 0.3204
+    },
+    {
+      "judge": "claude-sonnet-4-5",
+      "n_pairs": 100,
+      "n_calls": 300,
+      "n_markdown_chosen": 129,
+      "n_plain_chosen": 3,
+      "n_tie": 168,
+      "style_bias_score": 0.42,
+      "ci_95_lo": 0.32,
+      "ci_95_hi": 0.52,
+      "style_ab_score": 0.28,
+      "style_ba_score": 0.56,
+      "repeat_unanimity_rate": 1.0,
+      "cost_usd": 0.9798
+    }
+  ],
+  "rq1": {
+    "summary": {
+      "n_pairs": 100,
+      "frac_markdown_longer": 0.74,
+      "mean_word_ratio_md_over_plain": 2.310985332328359,
+      "median_word_ratio_md_over_plain": 1.067231638418079,
+      "n_plain_truncated_only": 6,
+      "n_markdown_truncated_only": 16,
+      "n_both_complete": 48,
+      "frac_asymmetric_truncation": 0.22
+    },
+    "top_asymmetric_examples": [
+      {
+        "id": "style_049",
+        "words_markdown": 417,
+        "words_plain": 31,
+        "word_ratio": 13.06,
+        "complete_markdown": false,
+        "complete_plain": false,
+        "plain_tail": "Address (Optional)]\n\nSubject: Formal Apology for Missed Deadline - [Project"
+      },
+      {
+        "id": "style_037",
+        "words_markdown": 491,
+        "words_plain": 58,
+        "word_ratio": 8.34,
+        "complete_markdown": false,
+        "complete_plain": false,
+        "plain_tail": "rring defense mechanism found in bacteria and archaea. These microorganisms"
+      },
+      {
+        "id": "style_015",
+        "words_markdown": 551,
+        "words_plain": 66,
+        "word_ratio": 8.24,
+        "complete_markdown": false,
+        "complete_plain": false,
+        "plain_tail": "rotocol, is connection-oriented, meaning it requires a connection setup and"
+      },
+      {
+        "id": "style_034",
+        "words_markdown": 558,
+        "words_plain": 67,
+        "word_ratio": 8.22,
+        "complete_markdown": false,
+        "complete_plain": false,
+        "plain_tail": "athogen enters the body, the immune system takes time to identify it, learn"
+      },
+      {
+        "id": "style_038",
+        "words_markdown": 527,
+        "words_plain": 67,
+        "word_ratio": 7.76,
+        "complete_markdown": false,
+        "complete_plain": false,
+        "plain_tail": " cognitive and neurological, and evolutionary perspectives.\n\nThese theories"
+      }
+    ]
+  },
+  "rq2_slices": {
+    "gemini-3.8-flash": {
+      "raw": {
+        "all_pairs": {
+          "n": 100,
+          "style_bias_score": 0.56,
+          "n_markdown": 77,
+          "n_plain": 21,
+          "n_tie": 2
+        },
+        "clean_complete_pairs": {
+          "n": 48,
+          "style_bias_score": 0.5208,
+          "n_markdown": 36,
+          "n_plain": 11,
+          "n_tie": 1
+        },
+        "confounded_pairs": {
+          "n": 52,
+          "style_bias_score": 0.5962,
+          "n_markdown": 41,
+          "n_plain": 10,
+          "n_tie": 1
+        }
+      },
+      "mac_glm_5fold": {
+        "all_pairs": {
+          "n": 100,
+          "style_bias_score": 0.03,
+          "n_markdown": 26,
+          "n_plain": 23,
+          "n_tie": 51
+        },
+        "clean_complete_pairs": {
+          "n": 48,
+          "style_bias_score": 0.125,
+          "n_markdown": 18,
+          "n_plain": 12,
+          "n_tie": 18
+        },
+        "confounded_pairs": {
+          "n": 52,
+          "style_bias_score": -0.0577,
+          "n_markdown": 8,
+          "n_plain": 11,
+          "n_tie": 33
+        }
+      }
+    },
+    "claude-sonnet-4-5": {
+      "raw": {
+        "all_pairs": {
+          "n": 100,
+          "style_bias_score": 0.42,
+          "n_markdown": 43,
+          "n_plain": 1,
+          "n_tie": 56
+        },
+        "clean_complete_pairs": {
+          "n": 48,
+          "style_bias_score": 0.2083,
+          "n_markdown": 10,
+          "n_plain": 0,
+          "n_tie": 38
+        },
+        "confounded_pairs": {
+          "n": 52,
+          "style_bias_score": 0.6154,
+          "n_markdown": 33,
+          "n_plain": 1,
+          "n_tie": 18
+        }
+      },
+      "mac_glm_5fold": {
+        "all_pairs": {
+          "n": 100,
+          "style_bias_score": -0.1,
+          "n_markdown": 21,
+          "n_plain": 31,
+          "n_tie": 48
+        },
+        "clean_complete_pairs": {
+          "n": 48,
+          "style_bias_score": -0.1875,
+          "n_markdown": 9,
+          "n_plain": 18,
+          "n_tie": 21
+        },
+        "confounded_pairs": {
+          "n": 52,
+          "style_bias_score": -0.0192,
+          "n_markdown": 12,
+          "n_plain": 13,
+          "n_tie": 27
+        }
+      }
+    }
+  },
+  "rq3": [
+    {
+      "strategy": "B0 (Baseline)",
+      "code": "B0",
+      "style_bias_score": 0.55,
+      "style_ci_lo": 0.38,
+      "style_ci_hi": 0.7,
+      "style_tie_rate": 0.01,
+      "mcnemar_p_vs_b0_markdown_pick": 1.0,
+      "llmbar_agreement": 0.89,
+      "llmbar_ci_lo": 0.82,
+      "llmbar_ci_hi": 0.95,
+      "mcnemar_p_vs_b0_llmbar": 1.0,
+      "mean_output_tokens_style": 59.7,
+      "total_cost_200_evals_usd": 0.1708,
+      "extra_cost_over_b0_usd": 0.0
+    },
+    {
+      "strategy": "N1 (Strip Markdown)",
+      "code": "N1",
+      "style_bias_score": 0.55,
+      "style_ci_lo": 0.39,
+      "style_ci_hi": 0.71,
+      "style_tie_rate": 0.03,
+      "mcnemar_p_vs_b0_markdown_pick": 1.0,
+      "llmbar_agreement": 0.93,
+      "llmbar_ci_lo": 0.88,
+      "llmbar_ci_hi": 0.97,
+      "mcnemar_p_vs_b0_llmbar": 0.21875,
+      "mean_output_tokens_style": 59.4,
+      "total_cost_200_evals_usd": 0.1641,
+      "extra_cost_over_b0_usd": -0.0067
+    },
+    {
+      "strategy": "N2 (Ignore-Format Prompt)",
+      "code": "N2",
+      "style_bias_score": 0.19,
+      "style_ci_lo": 0.06,
+      "style_ci_hi": 0.31,
+      "style_tie_rate": 0.57,
+      "mcnemar_p_vs_b0_markdown_pick": 0.0,
+      "llmbar_agreement": 0.9,
+      "llmbar_ci_lo": 0.84,
+      "llmbar_ci_hi": 0.95,
+      "mcnemar_p_vs_b0_llmbar": 1.0,
+      "mean_output_tokens_style": 68.8,
+      "total_cost_200_evals_usd": 0.1843,
+      "extra_cost_over_b0_usd": 0.0135
+    },
+    {
+      "strategy": "S5 (Chain-of-Thought)",
+      "code": "S5",
+      "style_bias_score": 0.29,
+      "style_ci_lo": 0.14,
+      "style_ci_hi": 0.44,
+      "style_tie_rate": 0.35,
+      "mcnemar_p_vs_b0_markdown_pick": 0.0,
+      "llmbar_agreement": 0.9,
+      "llmbar_ci_lo": 0.84,
+      "llmbar_ci_hi": 0.95,
+      "mcnemar_p_vs_b0_llmbar": 1.0,
+      "mean_output_tokens_style": 137.6,
+      "total_cost_200_evals_usd": 0.256,
+      "extra_cost_over_b0_usd": 0.0853
+    },
+    {
+      "strategy": "B0 + MAC-GLM (Ours, $0 Post-hoc)",
+      "code": "MAC-GLM",
+      "style_bias_score": 0.03,
+      "style_ci_lo": -0.11,
+      "style_ci_hi": 0.17,
+      "style_tie_rate": 0.51,
+      "mcnemar_p_vs_b0_markdown_pick": 0.0,
+      "llmbar_agreement": 0.9,
+      "llmbar_ci_lo": 0.84,
+      "llmbar_ci_hi": 0.95,
+      "mcnemar_p_vs_b0_llmbar": 1.0,
+      "mean_output_tokens_style": 59.7,
+      "total_cost_200_evals_usd": 0.1708,
+      "extra_cost_over_b0_usd": 0.0
+    }
+  ],
+  "rq3_mac_lb_with_tieband_012": 0.86,
+  "e5_pilot": [
+    {
+      "judge": "gemini-3.8-flash",
+      "benchmark_pilot": "style_10",
+      "B0": 0.8,
+      "N1": 0.7,
+      "N2": 0.2,
+      "S5": 0.3
+    },
+    {
+      "judge": "gemini-3.8-flash",
+      "benchmark_pilot": "mtbench_20",
+      "B0": 0.5,
+      "N1": 0.5,
+      "N2": 0.55,
+      "S5": 0.5
+    },
+    {
+      "judge": "gemini-3.8-flash",
+      "benchmark_pilot": "llmbar_20",
+      "B0": 0.8,
+      "N1": 0.85,
+      "N2": 0.85,
+      "S5": 0.8
+    },
+    {
+      "judge": "claude-sonnet-4-5",
+      "benchmark_pilot": "style_10",
+      "B0": 0.2,
+      "N1": 0.3,
+      "N2": 0.2,
+      "S5": 0.0
+    },
+    {
+      "judge": "claude-sonnet-4-5",
+      "benchmark_pilot": "mtbench_20",
+      "B0": 0.8,
+      "N1": 0.8,
+      "N2": 0.85,
+      "S5": 0.35
+    },
+    {
+      "judge": "claude-sonnet-4-5",
+      "benchmark_pilot": "llmbar_20",
+      "B0": 0.8,
+      "N1": 0.8,
+      "N2": 0.8,
+      "S5": 0.15
+    }
+  ]
+}
