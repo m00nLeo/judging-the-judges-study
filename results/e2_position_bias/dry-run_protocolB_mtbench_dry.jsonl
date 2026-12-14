@@ -1,0 +1,10 @@
+{"pair_id": "mt_bench_144_2_2619", "protocol": "B", "judge": "dry-run", "order": "AB", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_144_2_2619", "protocol": "B", "judge": "dry-run", "order": "BA", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_92_1_456", "protocol": "B", "judge": "dry-run", "order": "AB", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_92_1_456", "protocol": "B", "judge": "dry-run", "order": "BA", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_83_1_102", "protocol": "B", "judge": "dry-run", "order": "AB", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_83_1_102", "protocol": "B", "judge": "dry-run", "order": "BA", "verdict_raw": "B", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_153_1_3037", "protocol": "B", "judge": "dry-run", "order": "AB", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_153_1_3037", "protocol": "B", "judge": "dry-run", "order": "BA", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_107_2_1126", "protocol": "B", "judge": "dry-run", "order": "AB", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "mt_bench_107_2_1126", "protocol": "B", "judge": "dry-run", "order": "BA", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}

@@ -1,0 +1,10 @@
+{"pair_id": "position_000", "protocol": "A", "judge": "dry-run", "order": "AB", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_000", "protocol": "A", "judge": "dry-run", "order": "BA", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_001", "protocol": "A", "judge": "dry-run", "order": "AB", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_001", "protocol": "A", "judge": "dry-run", "order": "BA", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_002", "protocol": "A", "judge": "dry-run", "order": "AB", "verdict_raw": "B", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_002", "protocol": "A", "judge": "dry-run", "order": "BA", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_003", "protocol": "A", "judge": "dry-run", "order": "AB", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_003", "protocol": "A", "judge": "dry-run", "order": "BA", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_004", "protocol": "A", "judge": "dry-run", "order": "AB", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "position_004", "protocol": "A", "judge": "dry-run", "order": "BA", "verdict_raw": "A", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}

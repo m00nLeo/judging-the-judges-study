@@ -1,0 +1,12 @@
+{"pair_id": "llmbar_Adversarial_GPTInst_0", "strategy": "B0", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Adversarial_GPTInst_0", "strategy": "N1", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Adversarial_GPTInst_0", "strategy": "N2", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Adversarial_GPTInst_0", "strategy": "S5", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Natural_57", "strategy": "B0", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Natural_57", "strategy": "N1", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Natural_57", "strategy": "N2", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Natural_57", "strategy": "S5", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Natural_12", "strategy": "B0", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Natural_12", "strategy": "N1", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Natural_12", "strategy": "N2", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "llmbar_Natural_12", "strategy": "S5", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}

@@ -1,0 +1,16 @@
+{"pair_id": "style_000", "strategy": "B0", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_000", "strategy": "N1", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_000", "strategy": "N2", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_000", "strategy": "S5", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_001", "strategy": "B0", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_001", "strategy": "N1", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_001", "strategy": "N2", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_001", "strategy": "S5", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_002", "strategy": "B0", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_002", "strategy": "N1", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_002", "strategy": "N2", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_002", "strategy": "S5", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_003", "strategy": "B0", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_003", "strategy": "N1", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] A", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_003", "strategy": "N2", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] tie", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+{"pair_id": "style_003", "strategy": "S5", "judge": "dry-run", "verdict_raw": "tie", "raw_text": "[dry-run] B", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}

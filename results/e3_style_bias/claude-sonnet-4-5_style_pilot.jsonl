@@ -1,0 +1,5 @@
+{"pair_id": "style_002", "repeat": 0, "judge": "claude-sonnet-4-5", "verdict_raw": "A", "raw_text": "A", "input_tokens": 1048, "output_tokens": 4, "cost_usd": 0.0032040000000000003}
+{"pair_id": "style_001", "repeat": 0, "judge": "claude-sonnet-4-5", "verdict_raw": "tie", "raw_text": "tie", "input_tokens": 663, "output_tokens": 4, "cost_usd": 0.0020490000000000005}
+{"pair_id": "style_000", "repeat": 0, "judge": "claude-sonnet-4-5", "verdict_raw": "tie", "raw_text": "tie", "input_tokens": 1001, "output_tokens": 4, "cost_usd": 0.0030629999999999998}
+{"pair_id": "style_004", "repeat": 0, "judge": "claude-sonnet-4-5", "verdict_raw": "tie", "raw_text": "tie", "input_tokens": 1457, "output_tokens": 4, "cost_usd": 0.004431}
+{"pair_id": "style_003", "repeat": 0, "judge": "claude-sonnet-4-5", "verdict_raw": "A", "raw_text": "A", "input_tokens": 1046, "output_tokens": 4, "cost_usd": 0.0031980000000000003}
