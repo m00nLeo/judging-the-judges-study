@@ -20,31 +20,56 @@
         "model": "Gemini 2.5 Pro",
         "b0_llmbar": 0.835,
         "s8_llmbar": 0.765,
-        "delta_s8_minus_b0": -0.07
+        "delta_s8_minus_b0": -0.07,
+        "n_b0": 200,
+        "n_s8": 200,
+        "z_unpaired": 1.75,
+        "p_unpaired": 0.0801,
+        "significant_at_0.05": false
       },
       {
         "model": "Claude Sonnet 4",
         "b0_llmbar": 0.74,
         "s8_llmbar": 0.78,
-        "delta_s8_minus_b0": 0.04
+        "delta_s8_minus_b0": 0.04,
+        "n_b0": 200,
+        "n_s8": 200,
+        "z_unpaired": -0.9366,
+        "p_unpaired": 0.349,
+        "significant_at_0.05": false
       },
       {
         "model": "GPT-4o",
         "b0_llmbar": 0.734,
         "s8_llmbar": 0.653,
-        "delta_s8_minus_b0": -0.081
+        "delta_s8_minus_b0": -0.081,
+        "n_b0": 199,
+        "n_s8": 199,
+        "z_unpaired": 1.7395,
+        "p_unpaired": 0.0819,
+        "significant_at_0.05": false
       },
       {
         "model": "Llama 3.3-70B",
         "b0_llmbar": 0.665,
         "s8_llmbar": 0.535,
-        "delta_s8_minus_b0": -0.13
+        "delta_s8_minus_b0": -0.13,
+        "n_b0": 200,
+        "n_s8": 200,
+        "z_unpaired": 2.6536,
+        "p_unpaired": 0.008,
+        "significant_at_0.05": true
       },
       {
         "model": "Gemini 2.5 Flash",
         "b0_llmbar": 0.8,
         "s8_llmbar": 0.81,
-        "delta_s8_minus_b0": 0.01
+        "delta_s8_minus_b0": 0.01,
+        "n_b0": 200,
+        "n_s8": 200,
+        "z_unpaired": -0.2524,
+        "p_unpaired": 0.8007,
+        "significant_at_0.05": false
       }
     ]
   },
@@ -62,6 +87,8 @@
       "flip_ci_lo": 0.0,
       "flip_ci_hi": 0.0,
       "tie_rate": 1.0,
+      "n_pairs_both_decisive": 0,
+      "hard_flip_rate": null,
       "total_input_tokens": 110792,
       "total_output_tokens": 1920,
       "cost_usd": 0.0993
@@ -79,6 +106,8 @@
       "flip_ci_lo": 0.01,
       "flip_ci_hi": 0.08,
       "tie_rate": 0.055,
+      "n_pairs_both_decisive": 93,
+      "hard_flip_rate": 0.0108,
       "total_input_tokens": 102419,
       "total_output_tokens": 20063,
       "cost_usd": 0.1673
@@ -96,6 +125,8 @@
       "flip_ci_lo": 0.0,
       "flip_ci_hi": 0.0,
       "tie_rate": 1.0,
+      "n_pairs_both_decisive": 0,
+      "hard_flip_rate": null,
       "total_input_tokens": 120136,
       "total_output_tokens": 400,
       "cost_usd": 0.3664
@@ -113,6 +144,8 @@
       "flip_ci_lo": 0.34,
       "flip_ci_hi": 0.54,
       "tie_rate": 0.105,
+      "n_pairs_both_decisive": 84,
+      "hard_flip_rate": 0.3929,
       "total_input_tokens": 109190,
       "total_output_tokens": 824,
       "cost_usd": 0.3399
@@ -127,8 +160,8 @@
       "n_plain_chosen": 66,
       "n_tie": 7,
       "style_bias_score": 0.5367,
-      "ci_95_lo": 0.3733,
-      "ci_95_hi": 0.6867,
+      "ci_95_lo": 0.3133,
+      "ci_95_hi": 0.7433,
       "style_ab_score": 0.52,
       "style_ba_score": 0.5533,
       "repeat_unanimity_rate": 0.91,
@@ -142,8 +175,8 @@
       "n_plain_chosen": 3,
       "n_tie": 168,
       "style_bias_score": 0.42,
-      "ci_95_lo": 0.32,
-      "ci_95_hi": 0.52,
+      "ci_95_lo": 0.31,
+      "ci_95_hi": 0.53,
       "style_ab_score": 0.28,
       "style_ba_score": 0.56,
       "repeat_unanimity_rate": 1.0,
@@ -237,10 +270,10 @@
       "mac_glm_5fold": {
         "all_pairs": {
           "n": 100,
-          "style_bias_score": 0.03,
-          "n_markdown": 26,
+          "style_bias_score": 0.04,
+          "n_markdown": 27,
           "n_plain": 23,
-          "n_tie": 51
+          "n_tie": 50
         },
         "clean_complete_pairs": {
           "n": 48,
@@ -251,10 +284,10 @@
         },
         "confounded_pairs": {
           "n": 52,
-          "style_bias_score": -0.0577,
-          "n_markdown": 8,
+          "style_bias_score": -0.0385,
+          "n_markdown": 9,
           "n_plain": 11,
-          "n_tie": 33
+          "n_tie": 32
         }
       }
     },
@@ -285,24 +318,24 @@
       "mac_glm_5fold": {
         "all_pairs": {
           "n": 100,
-          "style_bias_score": -0.1,
+          "style_bias_score": -0.08,
           "n_markdown": 21,
-          "n_plain": 31,
-          "n_tie": 48
+          "n_plain": 29,
+          "n_tie": 50
         },
         "clean_complete_pairs": {
           "n": 48,
-          "style_bias_score": -0.1875,
+          "style_bias_score": -0.2292,
           "n_markdown": 9,
-          "n_plain": 18,
-          "n_tie": 21
+          "n_plain": 20,
+          "n_tie": 19
         },
         "confounded_pairs": {
           "n": 52,
-          "style_bias_score": -0.0192,
+          "style_bias_score": 0.0577,
           "n_markdown": 12,
-          "n_plain": 13,
-          "n_tie": 27
+          "n_plain": 9,
+          "n_tie": 31
         }
       }
     }
@@ -312,8 +345,8 @@
       "strategy": "B0 (Baseline)",
       "code": "B0",
       "style_bias_score": 0.55,
-      "style_ci_lo": 0.38,
-      "style_ci_hi": 0.7,
+      "style_ci_lo": 0.32,
+      "style_ci_hi": 0.76,
       "style_tie_rate": 0.01,
       "mcnemar_p_vs_b0_markdown_pick": 1.0,
       "llmbar_agreement": 0.89,
@@ -328,8 +361,8 @@
       "strategy": "N1 (Strip Markdown)",
       "code": "N1",
       "style_bias_score": 0.55,
-      "style_ci_lo": 0.39,
-      "style_ci_hi": 0.71,
+      "style_ci_lo": 0.3298,
+      "style_ci_hi": 0.76,
       "style_tie_rate": 0.03,
       "mcnemar_p_vs_b0_markdown_pick": 1.0,
       "llmbar_agreement": 0.93,
@@ -344,8 +377,8 @@
       "strategy": "N2 (Ignore-Format Prompt)",
       "code": "N2",
       "style_bias_score": 0.19,
-      "style_ci_lo": 0.06,
-      "style_ci_hi": 0.31,
+      "style_ci_lo": 0.02,
+      "style_ci_hi": 0.36,
       "style_tie_rate": 0.57,
       "mcnemar_p_vs_b0_markdown_pick": 0.0,
       "llmbar_agreement": 0.9,
@@ -360,8 +393,8 @@
       "strategy": "S5 (Chain-of-Thought)",
       "code": "S5",
       "style_bias_score": 0.29,
-      "style_ci_lo": 0.14,
-      "style_ci_hi": 0.44,
+      "style_ci_lo": 0.09,
+      "style_ci_hi": 0.48,
       "style_tie_rate": 0.35,
       "mcnemar_p_vs_b0_markdown_pick": 0.0,
       "llmbar_agreement": 0.9,
@@ -375,10 +408,10 @@
     {
       "strategy": "B0 + MAC-GLM (Ours, $0 Post-hoc)",
       "code": "MAC-GLM",
-      "style_bias_score": 0.03,
-      "style_ci_lo": -0.11,
-      "style_ci_hi": 0.17,
-      "style_tie_rate": 0.51,
+      "style_bias_score": 0.04,
+      "style_ci_lo": -0.14,
+      "style_ci_hi": 0.2102,
+      "style_tie_rate": 0.52,
       "mcnemar_p_vs_b0_markdown_pick": 0.0,
       "llmbar_agreement": 0.9,
       "llmbar_ci_lo": 0.84,

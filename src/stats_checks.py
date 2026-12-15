@@ -22,6 +22,7 @@ import math
 import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
@@ -119,3 +120,81 @@ def two_proportion_ztest(n1: int, p1: float, n2: int, p2: float) -> dict:
         "p_value": round(float(p_value), 4),
         "significant_at_0.05": bool(p_value < 0.05),
     }
+
+
+def llmbar_s8_significance(agg: pd.DataFrame) -> pd.DataFrame:
+    """Is the S8-vs-B0 drop on LLMBar distinguishable from sampling noise?
+
+    One row per judge, from the aggregated agreement rates and instance counts.
+    The z-test is UNPAIRED (see two_proportion_ztest): both strategies ran on
+    the same LLMBar items, so a paired McNemar test would normally be tighter,
+    but per-instance verdicts are not public. Treat `p_unpaired` as a rough
+    guide, not a verdict -- with ~200 items a 7-point drop is only z~1.7.
+    """
+    lb = agg[agg["benchmark"] == "llmbar"]
+    rows = []
+    for model in sorted(lb["model"].unique()):
+        b0 = lb[(lb["model"] == model) & (lb["strategy"] == "B0_naive")]
+        s8 = lb[(lb["model"] == model) & (lb["strategy"] == "S8_combined_budget")]
+        if b0.empty or s8.empty:
+            continue
+        n0, p0 = int(b0["n_instances"].iloc[0]), float(b0["agreement_rate"].iloc[0])
+        n8, p8 = int(s8["n_instances"].iloc[0]), float(s8["agreement_rate"].iloc[0])
+        t = two_proportion_ztest(n0, p0, n8, p8)
+        rows.append(
+            {
+                "model_slug": model,
+                "n_b0": n0,
+                "n_s8": n8,
+                "b0_agreement": round(p0, 4),
+                "s8_agreement": round(p8, 4),
+                "delta_s8_minus_b0": round(p8 - p0, 4),
+                "z_unpaired": t["z"],
+                "p_unpaired": t["p_value"],
+                "significant_at_0.05": t["significant_at_0.05"],
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def holm_adjust(p_values: list[float]) -> list[float]:
+    """Holm-Bonferroni step-down adjusted p-values (family-wise error control),
+    returned in the input order. Stronger than plain Bonferroni at no extra
+    assumption cost.
+    """
+    m = len(p_values)
+    order = sorted(range(m), key=lambda i: p_values[i])
+    adjusted = [0.0] * m
+    running_max = 0.0
+    for rank, i in enumerate(order):
+        running_max = max(running_max, min(1.0, (m - rank) * p_values[i]))
+        adjusted[i] = running_max
+    return adjusted
+
+
+def cluster_bootstrap_ci(
+    values: list[float],
+    groups: list,
+    n_boot: int = 10000,
+    seed: int = 42,
+    confidence: float = 0.95,
+) -> tuple[float, float]:
+    """Percentile CI for the mean of `values`, resampling whole GROUPS with
+    replacement instead of single items. Use it when items are not independent
+    -- e.g. a STYLE pair and its position-swapped STYLE_BA twin (100 pairs are
+    really 50 items), where a plain item-level bootstrap gives an interval that
+    is too narrow.
+    """
+    if len(values) != len(groups):
+        raise ValueError("values and groups must have the same length")
+    arr = np.asarray(values, dtype=float)
+    labels = sorted(set(map(str, groups)))
+    index = {g: k for k, g in enumerate(labels)}
+    g_idx = np.array([index[str(g)] for g in groups])
+    sums = np.bincount(g_idx, weights=arr, minlength=len(labels))
+    counts = np.bincount(g_idx, minlength=len(labels)).astype(float)
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, len(labels), size=(n_boot, len(labels)))
+    means = sums[draws].sum(axis=1) / counts[draws].sum(axis=1)
+    lo, hi = np.percentile(means, [100 * (1 - confidence) / 2, 100 * (1 + confidence) / 2])
+    return float(lo), float(hi)

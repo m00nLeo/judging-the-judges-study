@@ -21,7 +21,12 @@ from scipy.stats import binomtest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.data_audit import load_aggregated_metrics, reconcile_table1, tie_rate  # noqa: E402
+from src.data_audit import (  # noqa: E402
+    MODEL_SLUG_TO_DISPLAY,
+    load_aggregated_metrics,
+    reconcile_table1,
+    tie_rate,
+)
 from src.experiments.common import load_cache  # noqa: E402
 from src.experiments.counterfactual_glm import (  # noqa: E402
     ARTIFACT_FEATURES,
@@ -38,8 +43,17 @@ from src.experiments.position_bias import (  # noqa: E402
     load_position_pairs_protocol_a,
     summarize_position_bias,
 )
+from src.experiments.counterfactual_glm import pair_group_key  # noqa: E402
 from src.experiments.style_bias import load_style_pairs, markdown_side, summarize_style_bias  # noqa: E402
-from src.stats_checks import check_mde_claim, ci_overlap, parse_ci_cell, two_proportion_ztest  # noqa: E402
+from src.stats_checks import (  # noqa: E402
+    check_mde_claim,
+    ci_overlap,
+    cluster_bootstrap_ci,
+    holm_adjust,
+    llmbar_s8_significance,
+    parse_ci_cell,
+    two_proportion_ztest,
+)
 
 
 def bootstrap_ci(values: list[float], n_boot: int = 10000, seed: int = 42) -> tuple[float, float]:
@@ -105,6 +119,21 @@ def main() -> None:
                 "delta_s8_minus_b0": round(s8_pt - b0_pt, 3),
             }
         )
+    df_lb_sig = llmbar_s8_significance(agg)
+    display_to_slug = {v: k for k, v in MODEL_SLUG_TO_DISPLAY.items()}
+    for row in llmbar_s8_vs_b0:
+        sig = df_lb_sig[df_lb_sig["model_slug"] == display_to_slug.get(row["model"])]
+        if not sig.empty:
+            r = sig.iloc[0]
+            row.update(
+                {
+                    "n_b0": int(r["n_b0"]),
+                    "n_s8": int(r["n_s8"]),
+                    "z_unpaired": r["z_unpaired"],
+                    "p_unpaired": r["p_unpaired"],
+                    "significant_at_0.05": bool(r["significant_at_0.05"]),
+                }
+            )
     pd.DataFrame(llmbar_s8_vs_b0).to_csv(out_tables / "e1_llmbar_s8_regression.csv", index=False)
 
     summary_json["e0_e1"] = {
@@ -116,6 +145,14 @@ def main() -> None:
         "w7_ztest": zt,
         "llmbar_s8_vs_b0": llmbar_s8_vs_b0,
     }
+
+    if not any(res.glob("*/*.jsonl")):
+        print(
+            "E0/E1 tables written. No API caches (results/*/*.jsonl) found, so the E2-E6 tables "
+            "and figures were NOT regenerated. results/ is gitignored; restore the cache files "
+            "(or re-run `python scripts/run_pipeline.py --mode full`) first."
+        )
+        return
 
     # =========================================================================
     # 2. E2 Position Bias (Protocol A n=50 vs Protocol B n=100) + Bootstrap CIs
@@ -134,6 +171,7 @@ def main() -> None:
             base_sum = summarize_position_bias(pairs, cache)
 
             flips_vec = []
+            hard_flip_vec = []
             pfirst_pair_vec = []
             tie_vec = []
             directional_first = 0
@@ -143,6 +181,8 @@ def main() -> None:
                 ba = cache[(pair["id"], "BA")]["verdict_raw"]
                 ba_norm = {"A": "B", "B": "A", "tie": "tie"}[ba]
                 flips_vec.append(1.0 if ab != ba_norm else 0.0)
+                if ab != "tie" and ba != "tie":
+                    hard_flip_vec.append(1.0 if ab != ba_norm else 0.0)
                 pfirst_pair_vec.append(((1.0 if ab == "A" else 0.0) + (1.0 if ba == "A" else 0.0)) / 2.0)
                 tie_vec.append(((1.0 if ab == "tie" else 0.0) + (1.0 if ba == "tie" else 0.0)) / 2.0)
                 for v in (ab, ba):
@@ -175,6 +215,8 @@ def main() -> None:
                     "flip_ci_lo": round(flip_lo, 4),
                     "flip_ci_hi": round(flip_hi, 4),
                     "tie_rate": round(float(np.mean(tie_vec)), 4),
+                    "n_pairs_both_decisive": len(hard_flip_vec),
+                    "hard_flip_rate": round(float(np.mean(hard_flip_vec)), 4) if hard_flip_vec else None,
                     "total_input_tokens": in_tok,
                     "total_output_tokens": out_tok,
                     "cost_usd": round(cost, 4),
@@ -210,7 +252,8 @@ def main() -> None:
             else:
                 ba_scores.append(sc)
 
-        lo, hi = bootstrap_ci(pair_scores)
+        # resample twin groups (STYLE + its swapped STYLE_BA), not single pairs
+        lo, hi = cluster_bootstrap_ci(pair_scores, [pair_group_key(pp) for pp in style_pairs])
         cost = sum(r.get("cost_usd", 0.0) for r in cache.values())
         e3_rows.append(
             {
@@ -284,6 +327,11 @@ def main() -> None:
         }
 
     df_coefs = pd.concat(coef_frames, ignore_index=True)
+    # Holm adjustment over the 12 feature tests (6 features x 2 judges); the
+    # position intercept is not part of the family.
+    is_feat = df_coefs["feature"] != "position_intercept"
+    df_coefs["p_holm"] = np.nan
+    df_coefs.loc[is_feat, "p_holm"] = [round(x, 4) for x in holm_adjust(df_coefs.loc[is_feat, "p_value"].tolist())]
     df_coefs.to_csv(out_tables / "e6_rq2_bias_fingerprints.csv", index=False)
     summary_json["rq2_slices"] = rq2_slices
 
@@ -324,7 +372,7 @@ def main() -> None:
             for p, v in zip(style_pairs, s_verdicts)
         ]
         s_md_ind = [1 if v == markdown_side(p) else 0 for p, v in zip(style_pairs, s_verdicts)]
-        s_lo, s_hi = bootstrap_ci(s_scores)
+        s_lo, s_hi = cluster_bootstrap_ci(s_scores, [pair_group_key(pp) for pp in style_pairs])
         s_tie = sum(1 for v in s_verdicts if v == "tie") / len(s_verdicts)
         mc_style = paired_mcnemar_exact(b0_md_ind, s_md_ind)
 
@@ -526,37 +574,39 @@ def main() -> None:
     axes[0].set_yticks(y_pos)
     axes[0].set_yticklabels([lbl for _, lbl in feat_order], fontsize=9)
     axes[0].set_xlabel("Standardized GLM Log-Odds Coefficient (γ ± 95% CI)")
-    axes[0].set_title("(a) Causal Bias Fingerprints (MAC-GLM Decomposition)", fontweight="bold")
+    axes[0].set_title("(a) Bias Fingerprints (GLM coefficients, associational)", fontweight="bold")
     axes[0].legend(loc="lower right", frameon=False, fontsize=8.5)
 
-    slice_names = ["Confounded\n(n=52, Raw)", "Clean Balanced\n(n=48, Raw)", "All Pairs\n(n=100, Raw)", "All Pairs\n(MAC-GLM, $0)"]
+    slice_names = ["Confounded\n(n=52)\nRaw", "Clean\n(n=48)\nRaw", "All Pairs\n(n=100)\nRaw", "All Pairs\nMAC-GLM", "Clean\nMAC-GLM"]
     g_vals = [
         rq2_slices["gemini-3.8-flash"]["raw"]["confounded_pairs"]["style_bias_score"],
         rq2_slices["gemini-3.8-flash"]["raw"]["clean_complete_pairs"]["style_bias_score"],
         rq2_slices["gemini-3.8-flash"]["raw"]["all_pairs"]["style_bias_score"],
         rq2_slices["gemini-3.8-flash"]["mac_glm_5fold"]["all_pairs"]["style_bias_score"],
+        rq2_slices["gemini-3.8-flash"]["mac_glm_5fold"]["clean_complete_pairs"]["style_bias_score"],
     ]
     c_vals = [
         rq2_slices["claude-sonnet-4-5"]["raw"]["confounded_pairs"]["style_bias_score"],
         rq2_slices["claude-sonnet-4-5"]["raw"]["clean_complete_pairs"]["style_bias_score"],
         rq2_slices["claude-sonnet-4-5"]["raw"]["all_pairs"]["style_bias_score"],
         rq2_slices["claude-sonnet-4-5"]["mac_glm_5fold"]["all_pairs"]["style_bias_score"],
+        rq2_slices["claude-sonnet-4-5"]["mac_glm_5fold"]["clean_complete_pairs"]["style_bias_score"],
     ]
     sx = np.arange(len(slice_names))
-    b_g = axes[1].bar(sx - 0.18, g_vals, 0.34, label="Gemini 3.8 Flash", color="#2563eb")
-    b_c = axes[1].bar(sx + 0.18, c_vals, 0.34, label="Claude Sonnet 4.5", color="#d97706")
+    b_g = axes[1].bar(sx - 0.2, g_vals, 0.36, label="Gemini 3.8 Flash", color="#2563eb")
+    b_c = axes[1].bar(sx + 0.2, c_vals, 0.36, label="Claude Sonnet 4.5", color="#d97706")
     axes[1].axhline(0.0, color="#0f172a", linewidth=0.9)
     axes[1].set_xticks(sx)
     axes[1].set_xticklabels(slice_names, fontsize=8.5)
     axes[1].set_ylabel("Style Bias Score [-1, +1] (0 = Unbiased)")
-    axes[1].set_ylim(-0.22, 0.74)
-    axes[1].set_title("(b) Confounding Slice Audit & MAC-GLM Calibration", fontweight="bold")
+    axes[1].set_ylim(-0.32, 0.74)
+    axes[1].set_title("(b) Clean vs Confounded Slices, raw and after MAC-GLM", fontweight="bold")
     axes[1].legend(loc="upper right", frameon=False, fontsize=8.5)
     for bar in list(b_g) + list(b_c):
         h = bar.get_height()
         va = "bottom" if h >= 0 else "top"
         off = 0.015 if h >= 0 else -0.018
-        axes[1].text(bar.get_x() + bar.get_width() / 2, h + off, f"{h:+.2f}", ha="center", va=va, fontsize=8, fontweight="bold")
+        axes[1].text(bar.get_x() + bar.get_width() / 2, h + off, f"{h:+.2f}", ha="center", va=va, fontsize=7, fontweight="bold")
 
     plt.tight_layout()
     plt.savefig(out_figs / "fig3_rq2_bias_fingerprints.png", bbox_inches="tight")
@@ -601,7 +651,7 @@ def main() -> None:
     axes[1].set_ylim(84, 96.5)
     axes[1].set_xlabel("|Style Bias Score| (Reversed: Right = Less Bias / Better →)")
     axes[1].set_ylabel("Human Agreement on LLMBar (%, n=100) ↑")
-    axes[1].set_title("(b) Pareto Frontier: Bias Suppression vs Human Agreement", fontweight="bold")
+    axes[1].set_title("(b) Style Bias vs LLMBar Agreement", fontweight="bold")
     axes[1].grid(True, linestyle=":", alpha=0.45)
 
     plt.tight_layout()

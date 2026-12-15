@@ -1,0 +1,20 @@
+# Core (needed for src/, scripts/ and the no-API checks E0/E1/E6-RQ1)
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+PyYAML>=6.0
+matplotlib>=3.8      # scripts/generate_report_assets.py (figures)
+
+# Real judge calls (E2/E3/E5) -- OpenRouter uses the OpenAI-compatible client
+openai>=1.40
+
+# Tests
+pytest>=8.0
+
+# Optional: only if you call a provider directly instead of via OpenRouter
+# (src/judges/clients.py imports these lazily)
+# anthropic
+# google-genai
+# Optional: notebooks
+# jupyterlab
+# nbformat

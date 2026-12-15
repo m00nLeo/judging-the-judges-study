@@ -160,3 +160,23 @@ def test_call_with_retry_does_not_retry_non_transient_errors(monkeypatch):
     with pytest.raises(_BadRequestError):
         call_with_retry(bad_request, max_retries=5, base_delay=0.01)
     assert calls["n"] == 1  # failed on the first attempt, no retry
+
+
+def test_hard_flip_rate_ignores_pairs_where_either_order_said_tie():
+    pairs = [{"id": f"p{i}"} for i in range(4)]
+
+    def row(v):
+        return {"verdict_raw": v}
+
+    # p0: consistent (A then, after swap, B -> same response); p1: hard flip (always shown-first wins);
+    # p2: tie vs decisive (soft flip only); p3: tie both ways
+    cache = {
+        ("p0", "AB"): row("A"), ("p0", "BA"): row("B"),
+        ("p1", "AB"): row("A"), ("p1", "BA"): row("A"),
+        ("p2", "AB"): row("tie"), ("p2", "BA"): row("A"),
+        ("p3", "AB"): row("tie"), ("p3", "BA"): row("tie"),
+    }
+    out = summarize_position_bias(pairs, cache)
+    assert out["flip_rate"] == 0.5  # p1 and p2
+    assert out["n_pairs_both_decisive"] == 2  # p0 and p1
+    assert out["hard_flip_rate"] == 0.5  # only p1

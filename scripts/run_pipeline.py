@@ -272,7 +272,7 @@ def run_e6_counterfactual_glm(config: dict, upstream_dir: Path, results_root: Pa
             break
 
     if not found_any:
-        print("[E6] Running dry-run demonstration on 100 STYLE pairs (no real API cache found yet):")
+        print("[E6] No real API cache found under results/e3_style_bias/ -- the output below is a DRY-RUN DEMO on random verdicts, not the reported results:")
         dry_judge = build_judge("dry-run", dry_run=True)
         dry_verdicts = [dry_judge.judge(p["question"], p["response_a"], p["response_b"]).verdict for p in style_pairs]
         fit = fit_counterfactual_glm(style_pairs, dry_verdicts)

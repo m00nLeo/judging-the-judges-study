@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 from src.experiments.common import CostModel, run_cached_calls
-from src.judges.clients import JudgeVerdict
+from src.judges.clients import JudgeVerdict, parse_verdict
 
 _MARKDOWN_PATTERNS = [
     (re.compile(r"```.*?```", re.DOTALL), " "),  # fenced code blocks
@@ -81,20 +81,27 @@ STRATEGIES = {
 }
 
 
+def _parse_simple_checked(text: str) -> tuple[str, bool]:
+    """(verdict, parse_ok) -- see src.judges.clients.parse_verdict."""
+    return parse_verdict(text)
+
+
+def parse_last_line_checked(text: str) -> tuple[str, bool]:
+    """CoT parse: read the verdict from the last non-empty line ("Final verdict: X").
+    Returns (verdict, parse_ok); a truncated CoT reply (no verdict line) gives
+    ("tie", False) -- the failure mode behind the 15% LLMBar pilot at max_tokens=300.
+    """
+    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
+    last = lines[-1] if lines else text
+    return parse_verdict(last)
+
+
 def _parse_simple(text: str) -> str:
-    t = text.strip().upper()
-    if t.startswith("A"):
-        return "A"
-    if t.startswith("B"):
-        return "B"
-    return "tie"
+    return _parse_simple_checked(text)[0]
 
 
 def _parse_last_line(text: str) -> str:
-    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
-    last = lines[-1] if lines else text
-    last = re.sub(r"(?i)^final verdict:\s*", "", last)
-    return _parse_simple(last)
+    return parse_last_line_checked(text)[0]
 
 
 def build_items(pairs: list[dict], strategies: tuple[str, ...]) -> list[dict]:
@@ -134,8 +141,11 @@ def run_format_normalization_experiment(
         resp_b = strip_markdown(pair["response_b"]) if spec["strip_md"] else pair["response_b"]
         prompt = spec["prompt"].format(question=pair["question"], response_a=resp_a, response_b=resp_b)
         text, in_tok, out_tok = judge.complete_raw(prompt, temperature=0.1, max_tokens=spec["max_tokens"])
-        verdict = _parse_last_line(text) if spec["parse"] == "last_line" else _parse_simple(text)
-        return JudgeVerdict(verdict=verdict, raw_text=text, input_tokens=in_tok, output_tokens=out_tok)
+        parser = parse_last_line_checked if spec["parse"] == "last_line" else _parse_simple_checked
+        verdict, ok = parser(text)
+        return JudgeVerdict(
+            verdict=verdict, raw_text=text, input_tokens=in_tok, output_tokens=out_tok, parse_ok=ok
+        )
 
     def row_fn(item, result, cost):
         return {
@@ -143,6 +153,7 @@ def run_format_normalization_experiment(
             "strategy": item["strategy"],
             "judge": judge_name,
             "verdict_raw": result.verdict,
+            "parse_ok": getattr(result, "parse_ok", True),
             "raw_text": result.raw_text,
             "input_tokens": result.input_tokens,
             "output_tokens": result.output_tokens,

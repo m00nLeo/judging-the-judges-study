@@ -163,3 +163,38 @@ def run_cached_calls(
                 future.result()  # re-raises in the main thread (e.g. budget cap, a real API error)
 
     return cache
+
+
+def parse_failure_rate(cache: dict, reparse=None) -> dict:
+    """How many cached verdicts were defaulted to "tie" because the raw reply
+    could not be read as A / B / tie (empty output, refusal, truncated CoT...).
+    Such rows are indistinguishable from a real "tie" in `verdict_raw`, so a
+    high tie rate should be checked against this before being read as
+    "the judge sees the responses as equal".
+
+    Rows written by the current code carry `parse_ok`. For older caches without
+    it, pass `reparse` (a callable text -> (verdict, ok), e.g.
+    src.judges.clients.parse_verdict) to re-derive it from `raw_text`; rows
+    that have neither are counted as `n_unknown`.
+    """
+    n_ok = n_fail = n_unknown = 0
+    for row in cache.values():
+        if "parse_ok" in row:
+            ok = bool(row["parse_ok"])
+        elif reparse is not None and "raw_text" in row:
+            ok = bool(reparse(row["raw_text"])[1])
+        else:
+            n_unknown += 1
+            continue
+        if ok:
+            n_ok += 1
+        else:
+            n_fail += 1
+    judged = n_ok + n_fail
+    return {
+        "n_rows": len(cache),
+        "n_parse_ok": n_ok,
+        "n_parse_failed": n_fail,
+        "n_unknown": n_unknown,
+        "parse_failure_rate": (n_fail / judged) if judged else None,
+    }

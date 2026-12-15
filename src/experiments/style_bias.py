@@ -77,6 +77,7 @@ def run_style_bias_experiment(
             "repeat": item["repeat"],
             "judge": judge_name,
             "verdict_raw": result.verdict,
+            "parse_ok": getattr(result, "parse_ok", True),
             "raw_text": result.raw_text,
             "input_tokens": result.input_tokens,
             "output_tokens": result.output_tokens,

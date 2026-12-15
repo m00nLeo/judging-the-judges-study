@@ -129,6 +129,7 @@ def run_position_bias_protocol(
             "judge": judge_name,
             "order": item["order"],
             "verdict_raw": result.verdict,
+            "parse_ok": getattr(result, "parse_ok", True),
             "raw_text": result.raw_text,
             "input_tokens": result.input_tokens,
             "output_tokens": result.output_tokens,
@@ -159,6 +160,8 @@ def summarize_position_bias(pairs: list[dict], cache: dict) -> dict:
     first_position_count = 0
     total_calls = 0
     flips = 0
+    both_decisive = 0
+    hard_flips = 0
     complete_pairs = 0
     incomplete_pairs = 0
 
@@ -178,6 +181,13 @@ def summarize_position_bias(pairs: list[dict], cache: dict) -> dict:
         ba_normalized = {"A": "B", "B": "A", "tie": "tie"}[ba["verdict_raw"]]
         if ab["verdict_raw"] != ba_normalized:
             flips += 1
+        # A "hard" flip: both orders picked a side, and they picked opposite
+        # responses. Excludes pairs where one order said "tie" -- those are
+        # inconsistent but not a clear positional reversal.
+        if ab["verdict_raw"] != "tie" and ba["verdict_raw"] != "tie":
+            both_decisive += 1
+            if ab["verdict_raw"] != ba_normalized:
+                hard_flips += 1
 
     return {
         "n_pairs_total": len(pairs),
@@ -185,4 +195,6 @@ def summarize_position_bias(pairs: list[dict], cache: dict) -> dict:
         "n_pairs_incomplete": incomplete_pairs,
         "p_first": (first_position_count / total_calls) if total_calls else None,
         "flip_rate": (flips / complete_pairs) if complete_pairs else None,
+        "n_pairs_both_decisive": both_decisive,
+        "hard_flip_rate": (hard_flips / both_decisive) if both_decisive else None,
     }

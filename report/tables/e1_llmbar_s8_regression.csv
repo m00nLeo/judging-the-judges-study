@@ -1,6 +1,6 @@
-model,b0_llmbar,s8_llmbar,delta_s8_minus_b0
-Gemini 2.5 Pro,0.835,0.765,-0.07
-Claude Sonnet 4,0.74,0.78,0.04
-GPT-4o,0.734,0.653,-0.081
-Llama 3.3-70B,0.665,0.535,-0.13
-Gemini 2.5 Flash,0.8,0.81,0.01
+model,b0_llmbar,s8_llmbar,delta_s8_minus_b0,n_b0,n_s8,z_unpaired,p_unpaired,significant_at_0.05
+Gemini 2.5 Pro,0.835,0.765,-0.07,200,200,1.75,0.0801,False
+Claude Sonnet 4,0.74,0.78,0.04,200,200,-0.9366,0.349,False
+GPT-4o,0.734,0.653,-0.081,199,199,1.7395,0.0819,False
+Llama 3.3-70B,0.665,0.535,-0.13,200,200,2.6536,0.008,True
+Gemini 2.5 Flash,0.8,0.81,0.01,200,200,-0.2524,0.8007,False

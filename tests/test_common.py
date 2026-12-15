@@ -115,3 +115,25 @@ def test_append_cache_writes_are_not_corrupted_by_concurrent_access(tmp_path):
         import json
 
         json.loads(line)  # raises if any line got interleaved/corrupted
+
+
+def test_parse_failure_rate_uses_parse_ok_and_falls_back_to_reparsing():
+    from src.experiments.common import parse_failure_rate
+    from src.judges.clients import parse_verdict
+
+    cache = {
+        ("p1", 0): {"verdict_raw": "A", "parse_ok": True},
+        ("p2", 0): {"verdict_raw": "tie", "parse_ok": False},
+        ("p3", 0): {"verdict_raw": "tie", "raw_text": "tie"},  # old cache row, no parse_ok
+        ("p4", 0): {"verdict_raw": "tie", "raw_text": "Both look fine"},  # old row, unreadable
+        ("p5", 0): {"verdict_raw": "A"},  # nothing to go on
+    }
+    out = parse_failure_rate(cache, reparse=parse_verdict)
+    assert out["n_parse_ok"] == 2
+    assert out["n_parse_failed"] == 2
+    assert out["n_unknown"] == 1
+    assert out["parse_failure_rate"] == 0.5
+
+    # without a reparse callable the old rows are unknown, not guessed
+    assert parse_failure_rate(cache)["n_unknown"] == 3
+    assert parse_failure_rate({})["parse_failure_rate"] is None

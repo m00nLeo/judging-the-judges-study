@@ -1,8 +1,7 @@
 """E6: Multi-Artifact Counterfactual GLM Debiasing & Confounding Audit (MAC-GLM).
 
-Extends post-hoc counterfactual debiasing (e.g. Length-Controlled AlpacaEval,
-Dubois et al. 2024; Bayesian GLM Calibration, 2025-2026) from a single length
-dimension to a multi-dimensional surface artifact space:
+Extends post-hoc counterfactual debiasing (Length-Controlled AlpacaEval,
+Dubois et al. 2024) from a single length dimension to a multi-dimensional surface artifact space:
   - Position intercept (preference for slot A at zero artifact difference)
   - Length asymmetry: log((words(A) + 1) / (words(B) + 1))
   - Markdown formatting density differences: bold (**), headers (#), lists,
@@ -12,6 +11,12 @@ dimension to a multi-dimensional surface artifact space:
     data/custom/controlled_pairs.jsonl).
 
 Operates entirely on pair texts and cached judge verdicts ($0 API cost).
+
+Note: the fitted GLM learns from the judge's own verdicts with no ground-truth
+quality label, so it cannot tell surface bias from a legitimate preference
+(e.g. for the complete answer when the other is cut off). Treat the
+coefficients as a diagnostic fingerprint; see `counterfactual_debias_verdicts`
+for what the adjustment step can and cannot change.
 """
 
 from __future__ import annotations
@@ -269,6 +274,43 @@ def fit_counterfactual_glm(
     }
 
 
+_SWAP_MARKER_RE = re.compile(r"_ba(?=_|\d|$)")
+
+
+def pair_group_key(pair: dict) -> str:
+    """Identifies which pairs are the same underlying item. STYLE_BA pairs are
+    the exact position-swapped twins of STYLE pairs (`style_ba_007` is
+    `style_007` with response_a/response_b exchanged, so every artifact feature
+    is negated and a position-consistent judge flips its verdict). They must
+    never be split between train and test folds. An explicit `group` field
+    wins; otherwise the swap marker is removed from the id.
+    """
+    if pair.get("group") is not None:
+        return str(pair["group"])
+    return _SWAP_MARKER_RE.sub("", str(pair["id"]))
+
+
+def make_group_folds(
+    pairs: list[dict], n_folds: int, seed: int = 42, groups: list | None = None
+) -> list[np.ndarray]:
+    """Splits item indices into `n_folds` folds so that all items sharing a
+    group (default: `pair_group_key`) land in the same fold. Group order is
+    shuffled with `seed` so folds are not just contiguous slices of the file.
+    """
+    group_ids = [pair_group_key(p) for p in pairs] if groups is None else [str(g) for g in groups]
+    if len(group_ids) != len(pairs):
+        raise ValueError("groups must have one entry per pair")
+    unique = sorted(set(group_ids))
+    if n_folds < 2 or len(unique) < n_folds:
+        raise ValueError(
+            f"need n_folds >= 2 and at least n_folds distinct groups (got {len(unique)} groups, n_folds={n_folds})"
+        )
+    order = np.random.default_rng(seed).permutation(len(unique))
+    fold_of_group = {unique[g]: k % n_folds for k, g in enumerate(order)}
+    fold_idx = np.array([fold_of_group[g] for g in group_ids])
+    return [np.flatnonzero(fold_idx == k) for k in range(n_folds)]
+
+
 def counterfactual_debias_verdicts(
     pairs: list[dict],
     verdicts: list[str],
@@ -276,38 +318,50 @@ def counterfactual_debias_verdicts(
     l2_penalty: float = 1.0,
     n_folds: int = 5,
     tie_band: float = 0.12,
+    seed: int = 42,
+    groups: list | None = None,
 ) -> dict:
-    """Out-of-fold post-hoc counterfactual debiasing (do(z = 0)).
+    """Out-of-fold post-hoc counterfactual adjustment (do(z = 0)).
 
-    Uses the Neyman-orthogonal residual formulation:
-      1. Fits the GLM on the other (n_folds - 1) folds to estimate the expected
+    Residual-shift heuristic (NOT a double-ML / Neyman-orthogonal estimator):
+      1. Fits the GLM on the other folds to estimate the expected
          surface-artifact preference probability:
              p_artifact(z_i) = sigmoid(gamma_0 + sum_k gamma_k * z_{i,k})
       2. On held-out items with observed numeric verdict y_i in {1.0, 0.5, 0.0},
-         computes the counterfactual preference probability at z = 0:
-             p_i^cf = clip(0.5 + (y_i - p_artifact(z_i)), 0.0, 1.0)
-         So a verdict explained entirely by surface artifacts (y_i ~= p_artifact)
-         collapses to 0.5 ("tie") instead of over-correcting to the opposite side,
-         while a verdict that goes against or exceeds surface bias is preserved.
-      3. Assigns debiased verdict: 'A' if p_i^cf > 0.5 + tie_band,
-         'B' if p_i^cf < 0.5 - tie_band, else 'tie'.
+         computes p_i^cf = clip(0.5 + (y_i - p_artifact(z_i)), 0.0, 1.0).
+      3. Assigns 'A' if p_i^cf > 0.5 + tie_band, 'B' if p_i^cf < 0.5 - tie_band,
+         else 'tie'.
+
+    What this can and cannot do (pinned by tests, see
+    test_adjustment_never_reverses_a_decisive_verdict): because p_artifact is
+    strictly inside (0, 1), a raw "A" (y=1) always gives p_cf > 0.5 and a raw
+    "B" (y=0) always gives p_cf < 0.5. With tie_band == 0 a decisive verdict is
+    therefore never changed -- only raw "tie" verdicts can move. With
+    tie_band > 0 a decisive verdict can only be turned INTO a tie, never
+    reversed. A drop in measured style bias after this step therefore reflects
+    more ties (lost resolution), not corrected picks.
+
+    Folds are GROUPED (see `make_group_folds`): an item and its swapped twin
+    are never split between train and test. Plain contiguous folds leaked the
+    twin of every STYLE test item into training (100/100 items on the upstream
+    STYLE set), which made the "out-of-fold" estimate nearly in-sample.
     """
     n = len(pairs)
     if n != len(verdicts):
         raise ValueError("pairs and verdicts must have the same length")
-    if n < n_folds or n_folds < 2:
-        raise ValueError(f"need len(pairs) >= n_folds >= 2 (got n={n}, n_folds={n_folds})")
 
     df_art = audit_dataset_confounding(pairs)
     X_raw = df_art[list(features)].to_numpy(dtype=float)
 
     indices = np.arange(n)
-    folds = np.array_split(indices, n_folds)
+    folds = make_group_folds(pairs, n_folds, seed=seed, groups=groups)
     debiased_probs = np.zeros(n, dtype=float)
     bias_shifts = np.zeros(n, dtype=float)
+    fold_ids = np.zeros(n, dtype=int)
 
     for fold_idx in range(n_folds):
         test_idx = folds[fold_idx]
+        fold_ids[test_idx] = fold_idx
         train_idx = np.setdiff1d(indices, test_idx)
         train_pairs = [pairs[i] for i in train_idx]
         train_verdicts = [verdicts[i] for i in train_idx]
@@ -338,6 +392,7 @@ def counterfactual_debias_verdicts(
         "debiased_verdicts": debiased_verdicts,
         "debiased_probs": [round(float(p), 4) for p in debiased_probs],
         "estimated_bias_logit": [round(float(b), 4) for b in bias_shifts],
+        "fold_ids": [int(k) for k in fold_ids],
     }
 
 

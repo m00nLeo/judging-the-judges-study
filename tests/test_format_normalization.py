@@ -1,6 +1,7 @@
 from src.experiments.format_normalization import (
     STRATEGIES,
     _parse_last_line,
+    parse_last_line_checked,
     _parse_simple,
     run_format_normalization_experiment,
     strip_markdown,
@@ -106,3 +107,10 @@ def test_summarize_agreement_by_strategy_skips_pairs_without_human_preference(tm
     result = summarize_agreement_by_strategy([MT_BENCH_PAIR], cache, strategies=("B0", "N1"))
     assert result["B0"]["agreement_rate"] == 1.0
     assert result["N1"]["agreement_rate"] == 0.0
+
+
+def test_parse_last_line_flags_truncated_cot_instead_of_silent_tie():
+    truncated = "Response A is detailed and covers the main points, while Response B"
+    assert parse_last_line_checked(truncated) == ("tie", False)
+    assert parse_last_line_checked("reasoning...\nFinal verdict: B") == ("B", True)
+    assert parse_last_line_checked("reasoning...\nFinal verdict: **tie**") == ("tie", True)

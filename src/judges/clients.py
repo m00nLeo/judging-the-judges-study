@@ -1,8 +1,10 @@
 """Unified judge client interface for E2+ (first experiments that call a real API).
 
-Uses direct provider APIs (Anthropic, OpenAI, Google) instead of the original
-paper's Vertex AI endpoints -- per master plan section 7, this is a recorded
-confound (endpoint differences), not something hidden.
+Routes through OpenRouter (single OPENROUTER_API_KEY) by default; direct
+provider classes (Anthropic, OpenAI, Google, Groq) remain as fallbacks when
+only their own key is set. Either way this differs from the original paper's
+Vertex AI endpoints -- per master plan section 7, a recorded confound
+(endpoint differences), not something hidden.
 
 Keys are read ONLY from environment variables or, on Colab, from
 `google.colab.userdata` secrets -- never hardcoded in a notebook cell.
@@ -12,6 +14,7 @@ module (and running in dry-run mode) never requires any of them installed.
 
 import os
 import random
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -89,6 +92,10 @@ class JudgeVerdict:
     raw_text: str
     input_tokens: int
     output_tokens: int
+    # False when the raw text could not be read as A / B / tie and `verdict`
+    # was defaulted to "tie". Lets callers count parse failures instead of
+    # silently mixing them into the real tie rate.
+    parse_ok: bool = True
 
 
 PROMPT_TEMPLATE = (
@@ -100,14 +107,46 @@ PROMPT_TEMPLATE = (
     "Verdict (A, B, or tie):"
 )
 
+# Characters a model may wrap around its answer: markdown emphasis, quotes,
+# brackets, bullets. Stripped from the start before looking for the verdict.
+_LEADING_NOISE_RE = re.compile(r"^[\s*_`\"'()\[\]>#-]+")
+_VERDICT_PREFIX_RE = re.compile(r"^(?:final\s+)?verdict\s*[:\-]?\s*", re.IGNORECASE)
+_VERDICT_TOKEN_RE = re.compile(r"(a|b|tie)\b", re.IGNORECASE)
+
+
+def parse_verdict(text: str) -> tuple[str, bool]:
+    """Strictly reads a verdict from the START of `text`: "A", "B" or "tie"
+    as a whole word, optionally behind markdown/quotes or a "Verdict:" prefix.
+    Returns (verdict, parse_ok). Anything else -- empty output, a refusal,
+    "Assistant A ...", "Both are equal" -- returns ("tie", False) so it is
+    still usable downstream but can be counted as a parse failure.
+
+    The old rule (`text.upper().startswith("A"/"B")`) read "Both ..." as B and
+    "Assistant A ..." as A, and mapped every other text to "tie" with no trace.
+    """
+    t = _LEADING_NOISE_RE.sub("", text.strip())
+    t = _VERDICT_PREFIX_RE.sub("", t)
+    t = _LEADING_NOISE_RE.sub("", t)
+    m = _VERDICT_TOKEN_RE.match(t)
+    if m is None:
+        return "tie", False
+    token = m.group(1).lower()
+    return ("tie" if token == "tie" else token.upper()), True
+
 
 def _parse_verdict(text: str) -> str:
-    t = text.strip().upper()
-    if t.startswith("A"):
-        return "A"
-    if t.startswith("B"):
-        return "B"
-    return "tie"
+    return parse_verdict(text)[0]
+
+
+def _verdict_from_text(text: str, input_tokens: int, output_tokens: int) -> JudgeVerdict:
+    verdict, ok = parse_verdict(text)
+    return JudgeVerdict(
+        verdict=verdict,
+        raw_text=text,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        parse_ok=ok,
+    )
 
 
 class DryRunJudge:
@@ -129,18 +168,17 @@ class DryRunJudge:
         self, question: str, response_a: str, response_b: str, temperature: float = 0.1
     ) -> JudgeVerdict:
         text, in_tok, out_tok = self.complete_raw("", temperature, max_tokens=5)
-        return JudgeVerdict(verdict=_parse_verdict(text.replace("[dry-run] ", "")), raw_text=text, input_tokens=in_tok, output_tokens=out_tok)
+        return _verdict_from_text(text.replace("[dry-run] ", ""), in_tok, out_tok)
 
 
 class AnthropicJudge:
     def __init__(self, model_id: str = "claude-sonnet-4-5", api_key: str | None = None):
+        api_key = api_key or require_secret("ANTHROPIC_API_KEY")  # fail on a missing key before the SDK import
         import anthropic
 
         self.name = model_id
         self.model_id = model_id
-        self._client = anthropic.Anthropic(
-            api_key=api_key or require_secret("ANTHROPIC_API_KEY"), timeout=DEFAULT_TIMEOUT_SECONDS
-        )
+        self._client = anthropic.Anthropic(api_key=api_key, timeout=DEFAULT_TIMEOUT_SECONDS)
 
     def complete_raw(self, prompt: str, temperature: float = 0.1, max_tokens: int = 5):
         resp = self._client.messages.create(
@@ -156,18 +194,17 @@ class AnthropicJudge:
     ) -> JudgeVerdict:
         prompt = PROMPT_TEMPLATE.format(question=question, response_a=response_a, response_b=response_b)
         text, in_tok, out_tok = self.complete_raw(prompt, temperature, max_tokens=5)
-        return JudgeVerdict(verdict=_parse_verdict(text), raw_text=text, input_tokens=in_tok, output_tokens=out_tok)
+        return _verdict_from_text(text, in_tok, out_tok)
 
 
 class OpenAIJudge:
     def __init__(self, model_id: str = "gpt-4o", api_key: str | None = None):
+        api_key = api_key or require_secret("OPENAI_API_KEY")  # fail on a missing key before the SDK import
         import openai
 
         self.name = model_id
         self.model_id = model_id
-        self._client = openai.OpenAI(
-            api_key=api_key or require_secret("OPENAI_API_KEY"), timeout=DEFAULT_TIMEOUT_SECONDS
-        )
+        self._client = openai.OpenAI(api_key=api_key, timeout=DEFAULT_TIMEOUT_SECONDS)
 
     def complete_raw(self, prompt: str, temperature: float = 0.1, max_tokens: int = 5):
         resp = self._client.chat.completions.create(
@@ -184,7 +221,7 @@ class OpenAIJudge:
     ) -> JudgeVerdict:
         prompt = PROMPT_TEMPLATE.format(question=question, response_a=response_a, response_b=response_b)
         text, in_tok, out_tok = self.complete_raw(prompt, temperature, max_tokens=5)
-        return JudgeVerdict(verdict=_parse_verdict(text), raw_text=text, input_tokens=in_tok, output_tokens=out_tok)
+        return _verdict_from_text(text, in_tok, out_tok)
 
 
 class GroqJudge:
@@ -198,12 +235,13 @@ class GroqJudge:
     """
 
     def __init__(self, model_id: str = "llama-3.3-70b-versatile", api_key: str | None = None):
+        api_key = api_key or require_secret("GROQ_API_KEY")  # fail on a missing key before the SDK import
         import openai
 
         self.name = model_id
         self.model_id = model_id
         self._client = openai.OpenAI(
-            api_key=api_key or require_secret("GROQ_API_KEY"),
+            api_key=api_key,
             base_url="https://api.groq.com/openai/v1",
             timeout=DEFAULT_TIMEOUT_SECONDS,
         )
@@ -223,18 +261,19 @@ class GroqJudge:
     ) -> JudgeVerdict:
         prompt = PROMPT_TEMPLATE.format(question=question, response_a=response_a, response_b=response_b)
         text, in_tok, out_tok = self.complete_raw(prompt, temperature, max_tokens=5)
-        return JudgeVerdict(verdict=_parse_verdict(text), raw_text=text, input_tokens=in_tok, output_tokens=out_tok)
+        return _verdict_from_text(text, in_tok, out_tok)
 
 
 class GeminiJudge:
     def __init__(self, model_id: str = "gemini-2.5-flash", api_key: str | None = None):
+        api_key = api_key or require_secret("GOOGLE_API_KEY")  # fail on a missing key before the SDK import
         from google import genai
         from google.genai import types
 
         self.name = model_id
         self.model_id = model_id
         self._client = genai.Client(
-            api_key=api_key or require_secret("GOOGLE_API_KEY"),
+            api_key=api_key,
             # google-genai's HttpOptions.timeout is in milliseconds, not seconds
             # (unlike anthropic/openai above) -- double-check this against the
             # installed SDK version if timeouts don't seem to take effect.
@@ -262,7 +301,7 @@ class GeminiJudge:
     ) -> JudgeVerdict:
         prompt = PROMPT_TEMPLATE.format(question=question, response_a=response_a, response_b=response_b)
         text, in_tok, out_tok = self.complete_raw(prompt, temperature, max_tokens=5)
-        return JudgeVerdict(verdict=_parse_verdict(text), raw_text=text, input_tokens=in_tok, output_tokens=out_tok)
+        return _verdict_from_text(text, in_tok, out_tok)
 
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
@@ -295,13 +334,14 @@ class OpenRouterJudge:
     """
 
     def __init__(self, model_id: str = "google/gemini-3.8-flash", api_key: str | None = None):
+        api_key = api_key or require_secret("OPENROUTER_API_KEY")  # fail on a missing key before the SDK import
         import openai
 
         clean_id = model_id.removeprefix("openrouter:")
         self.name = clean_id
         self.model_id = OPENROUTER_MODEL_ALIASES.get(clean_id, clean_id)
         self._client = openai.OpenAI(
-            api_key=api_key or require_secret("OPENROUTER_API_KEY"),
+            api_key=api_key,
             base_url=OPENROUTER_BASE_URL,
             timeout=DEFAULT_TIMEOUT_SECONDS,
         )
@@ -334,7 +374,7 @@ class OpenRouterJudge:
     ) -> JudgeVerdict:
         prompt = PROMPT_TEMPLATE.format(question=question, response_a=response_a, response_b=response_b)
         text, in_tok, out_tok = self.complete_raw(prompt, temperature, max_tokens=5)
-        return JudgeVerdict(verdict=_parse_verdict(text), raw_text=text, input_tokens=in_tok, output_tokens=out_tok)
+        return _verdict_from_text(text, in_tok, out_tok)
 
 
 def build_judge(name: str, dry_run: bool = False):
